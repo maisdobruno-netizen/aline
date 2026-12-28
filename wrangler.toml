@@ -1,0 +1,9 @@
+name = "marceline-store"
+main = "src/worker.js"
+compatibility_date = "2026-12-28"
+workers_dev = true
+[[d1_databases]]
+binding = "DB"
+database_name = "marceline-store"
+database_id = "5bb0b92b-fae3-4748-9d7c-4637aa6c6928"
+migrations_dir = "migrations"
