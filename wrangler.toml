@@ -2,6 +2,8 @@ name = "marceline-store"
 main = "src/worker.js"
 compatibility_date = "2026-12-28"
 workers_dev = true
+preview_urls = false
+keep_vars = true
 [[d1_databases]]
 binding = "DB"
 database_name = "marceline-store"
