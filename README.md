@@ -1,4 +1,4 @@
-# Marceline Store
+# Marcelline Store
 
 SaaS de gestão e vitrine pública. Cloudflare Workers + D1.
 
