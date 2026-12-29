@@ -43,7 +43,6 @@ async function api(req,env,path){
   const received=b.received===true,now=today(),id=uid(),cid=uid(),pid=uid();
   if(!Array.isArray(b.dates)||b.dates.length!==n)throw E('Confira as datas das parcelas');
   const dates=b.dates.map(date);
-  if(dates.some((v,i)=>i>0&&v<dates[i-1]))throw E('As datas devem estar em ordem');
   if(received&&dates[0]>now)throw E('A data do primeiro pagamento não pode estar no futuro');
   const batch=[
    ps(db,'INSERT INTO clients(id,name) VALUES(?,?)',cid,client),
@@ -56,6 +55,15 @@ async function api(req,env,path){
    if(i===0&&received)batch.push(ps(db,'INSERT INTO payments(id,installment_id,amount,date) VALUES(?,?,?,?)',uid(),iid,amount,dates[0]));
   }
   await db.batch(batch);return json({ok:true,id});
+ }
+ if(path==='/api/reschedule'&&write){
+  const b=await body(req),id=str(b.installment_id,50,true),due=date(b.due);
+  const part=await get(db,"SELECT * FROM installments WHERE id=? AND direction='receivable'",id);
+  if(!part)throw E('Parcela não encontrada',404);
+  if(part.paid>=part.amount)throw E('Esta parcela já foi recebida',409);
+  const result=await run(db,"UPDATE installments SET due=? WHERE id=? AND direction='receivable' AND paid<amount",due,id);
+  if(result.meta?.changes===0)throw E('Esta parcela já foi recebida',409);
+  return json({ok:true});
  }
  if(path==='/api/payments'&&write){
   const b=await body(req),part=await get(db,"SELECT * FROM installments WHERE id=? AND direction='receivable'",str(b.installment_id,50,true));
